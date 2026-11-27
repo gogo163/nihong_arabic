@@ -6,6 +6,8 @@
 <title>الكانجي - تعلم اليابانية بالعربى</title>
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
 <script src="kanji-data.js"></script>
+<script src="kanji-data-n4.js"></script>
+<script src="n4-config.js"></script>
 <style>
   :root{
     --washi:#F3EDE3;
@@ -28,17 +30,6 @@
     padding:18px 16px 16px; text-align:center;
     position:sticky; top:0; z-index:10;
     box-shadow:0 2px 8px rgba(0,0,0,.15);
-  }
-  .header-row{
-    display:flex; align-items:center; justify-content:center;
-    position:relative;
-  }
-  .back-btn{
-    position:absolute; right:0; top:50%; transform:translateY(-50%);
-    background:rgba(255,255,255,.15); border:none; color:#fff;
-    width:34px; height:34px; border-radius:50%; font-size:18px;
-    display:flex; align-items:center; justify-content:center;
-    cursor:pointer; text-decoration:none;
   }
   header h1{margin:0; font-size:20px; letter-spacing:1px;}
   header .sub{font-size:12px; opacity:.8; margin-top:4px;}
@@ -69,6 +60,20 @@
     content:"◆"; position:absolute; top:3px; left:3px;
     font-size:9px; color:var(--hanko);
   }
+
+  .tile.locked{opacity:.45; background:#eee;}
+  .tile.locked::after{content:"🔒"; position:absolute; top:3px; left:3px; font-size:11px;}
+  .n4note{
+    display:none; margin:12px 16px 0; padding:10px 14px; border-radius:12px;
+    background:#fff6e0; border:1px solid var(--gold); font-size:13px; text-align:center;
+  }
+  .n4note a{color:var(--hanko); font-weight:700; text-decoration:none;}
+  .toast{
+    position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:20px;
+    font-size:13px; z-index:100; opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  .toast.show{opacity:.95;}
 
   .overlay{
     position:fixed; inset:0; background:rgba(0,0,0,.55);
@@ -122,19 +127,19 @@
 <body>
 
 <header>
-  <div class="header-row">
-    <h1>حروف الكانجي</h1>
-    <a href="index.html" class="back-btn" title="الرجوع للصفحة الرئيسية">→</a>
-  </div>
+  <h1>حروف الكانجي</h1>
   <div class="sub">اضغط على أي حرف لتتعلم ترتيب كتابته ومعناه</div>
 </header>
 
 <div class="level-tabs">
   <button data-level="N5" class="active">N5</button>
-  <button data-level="N4">N4 (قريباً)</button>
+  <button data-level="N4">N4</button>
 </div>
 
+<div class="n4note" id="n4Note"></div>
 <div class="grid" id="grid"></div>
+
+<div class="toast" id="toast"></div>
 
 <div class="overlay" id="overlay">
   <div class="sheet">
@@ -161,6 +166,10 @@
 </div>
 
 <script>
+// لو ملفات N4 (الإعدادات أو الداتا) مش موجودة، كانجي N5 يفضل شغّال
+if (typeof N4_UNLOCKED === "undefined") { var N4_UNLOCKED = false; }
+if (typeof N4_FREE_KANJI === "undefined") { var N4_FREE_KANJI = 20; }
+if (typeof n4KanjiOpen === "undefined") { var n4KanjiOpen = function(i){ return i < N4_FREE_KANJI; }; }
 // ---- تتبّع تقدّم المستخدم (نفس نمط progress.js في باقي التطبيق) ----
 const PROGRESS_KEY = "kanji_learned";
 function getLearned(){ try{ return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || []; }catch(e){ return []; } }
@@ -169,18 +178,31 @@ function markLearned(char){
   if(!arr.includes(char)){ arr.push(char); localStorage.setItem(PROGRESS_KEY, JSON.stringify(arr)); }
 }
 
-let currentLevel = "N5";
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+let currentLevel = location.hash === "#N4" ? "N4" : "N5";
 let writer = null;
 
 function renderGrid(){
   const grid = document.getElementById("grid");
   grid.innerHTML = "";
   const learned = getLearned();
-  getKanjiByLevel(currentLevel).forEach(k=>{
+  const note = document.getElementById("n4Note");
+  if(currentLevel === "N4" && !N4_UNLOCKED){
+    note.style.display = "block";
+    note.innerHTML = "أول " + N4_FREE_KANJI + " كانجي مجاناً 🎁 — باقي كانجي N4 في النسخة الكاملة. <a href=\"n4.html\">اعرف أكتر</a>";
+  } else { note.style.display = "none"; }
+  getKanjiByLevel(currentLevel).forEach((k, idx)=>{
+    const isLocked = currentLevel === "N4" && !n4KanjiOpen(idx);
     const tile = document.createElement("div");
-    tile.className = "tile" + (learned.includes(k.char) ? " done" : "");
+    tile.className = "tile" + (isLocked ? " locked" : (learned.includes(k.char) ? " done" : ""));
     tile.textContent = k.char;
-    tile.onclick = () => openKanji(k.char);
+    tile.onclick = isLocked ? () => showToast("🔒 الكانجي ده في N4 الكامل") : () => openKanji(k.char);
     grid.appendChild(tile);
   });
 }
@@ -249,7 +271,6 @@ document.getElementById("closeBtn").onclick = () => {
 
 document.querySelectorAll(".level-tabs button").forEach(btn=>{
   btn.onclick = () => {
-    if(btn.dataset.level !== "N5"){ return; } // N4 لسه مش متاح
     document.querySelectorAll(".level-tabs button").forEach(b=>b.classList.remove("active"));
     btn.classList.add("active");
     currentLevel = btn.dataset.level;
@@ -257,6 +278,7 @@ document.querySelectorAll(".level-tabs button").forEach(btn=>{
   };
 });
 
+document.querySelectorAll(".level-tabs button").forEach(b=>b.classList.toggle("active", b.dataset.level === currentLevel));
 renderGrid();
 </script>
 </body>
