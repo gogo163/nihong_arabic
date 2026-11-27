@@ -166,10 +166,6 @@
 </div>
 
 <script>
-// لو ملفات N4 (الإعدادات أو الداتا) مش موجودة، كانجي N5 يفضل شغّال
-if (typeof N4_UNLOCKED === "undefined") { var N4_UNLOCKED = false; }
-if (typeof N4_FREE_KANJI === "undefined") { var N4_FREE_KANJI = 20; }
-if (typeof n4KanjiOpen === "undefined") { var n4KanjiOpen = function(i){ return i < N4_FREE_KANJI; }; }
 // ---- تتبّع تقدّم المستخدم (نفس نمط progress.js في باقي التطبيق) ----
 const PROGRESS_KEY = "kanji_learned";
 function getLearned(){ try{ return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || []; }catch(e){ return []; } }
