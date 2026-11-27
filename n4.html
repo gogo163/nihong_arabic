@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>N4 - تعلم اليابانية بالعربى</title>
+<script src="n4-config.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --page-bg:#fff0f5; --text-main:#2d2d2d; --card-bg:#ffffff; --card-border:#ffd6e8; --muted:#888888; --shadow:0 2px 8px rgba(233,30,140,0.08); }
+  body.dark-mode { --page-bg:#150e18; --text-main:#f0e6f5; --card-bg:#201824; --card-border:#3a2a44; --muted:#a08aa8; --shadow:0 2px 8px rgba(0,0,0,0.35); }
+  body { font-family:"Segoe UI", Tahoma, sans-serif; background:var(--page-bg); color:var(--text-main); min-height:100vh; padding-bottom:30px; transition:background .3s ease,color .3s ease; }
+  header { background:linear-gradient(135deg,#e91e8c,#ff6eb4); color:#fff; padding:20px 16px 28px; text-align:center; position:relative; }
+  header .back { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.2); color:#fff; text-decoration:none; font-size:18px; margin-bottom:8px; }
+  .theme-toggle { position:absolute; top:14px; left:14px; width:36px; height:36px; border-radius:50%; border:none; background:rgba(255,255,255,.2); color:#fff; font-size:16px; cursor:pointer; }
+  header .big { font-size:44px; font-weight:900; letter-spacing:2px; }
+  header h1 { font-size:18px; margin-top:2px; }
+  header p { font-size:13px; opacity:.9; margin-top:4px; }
+  .chips { display:flex; gap:10px; justify-content:center; margin:16px 16px 0; }
+  .chip { flex:1; background:var(--card-bg); border-radius:14px; padding:12px 8px; text-align:center; box-shadow:var(--shadow); }
+  .chip .v { font-size:20px; font-weight:900; color:#e91e8c; }
+  .chip .l { font-size:11px; color:var(--muted); margin-top:2px; }
+  .box { background:var(--card-bg); margin:14px 16px 0; border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); }
+  .box h2 { font-size:15px; margin-bottom:8px; }
+  .box p { font-size:13px; line-height:1.8; color:var(--muted); }
+  .free-note { background:#fff6e0; border:1px solid #f0c96b; color:#7a5b00; border-radius:12px; padding:10px 12px; font-size:13px; margin-top:10px; line-height:1.7; }
+  body.dark-mode .free-note { background:#2e2610; color:#f0d58a; border-color:#6b5420; }
+  .prog-head { display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px; }
+  .prog-head strong { color:#e91e8c; }
+  .bar { background:#ffd6e8; border-radius:10px; height:10px; overflow:hidden; }
+  body.dark-mode .bar { background:#3a2a44; }
+  .fill { background:linear-gradient(90deg,#e91e8c,#ff6eb4); height:100%; width:0; border-radius:10px; transition:width .5s ease; }
+  .sec { margin:18px 16px 8px; font-size:15px; font-weight:800; }
+  .grid { padding:0 16px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .lc { background:var(--card-bg); border-radius:14px; padding:14px 12px; box-shadow:var(--shadow); cursor:pointer; border:2px solid transparent; position:relative; }
+  .lc .num { font-size:11px; color:#e91e8c; font-weight:bold; opacity:.7; margin-bottom:4px; }
+  .lc .jp { font-size:15px; color:#c2185b; margin-bottom:4px; display:block; }
+  body.dark-mode .lc .jp { color:#ff8fc4; }
+  .lc .ar { font-size:13px; font-weight:bold; }
+  .lc .tag { position:absolute; top:10px; left:10px; font-size:10px; font-weight:800; padding:2px 8px; border-radius:9px; background:#ffe08a; color:#6b4e00; }
+  .lc .ico { position:absolute; top:9px; left:10px; font-size:15px; }
+  .lc.done { background:linear-gradient(135deg,#fff0f5,#ffe4f0); border-color:#ffb3d9; }
+  body.dark-mode .lc.done { background:linear-gradient(135deg,#2a1f2a,#331f2c); }
+  .lc.current { border-color:#e91e8c; box-shadow:0 6px 20px rgba(233,30,140,.25); }
+  .lc.locked { opacity:.55; }
+  .lc.locked .jp, .lc.locked .ar { filter:blur(1.5px); }
+  .cta { display:block; width:calc(100% - 32px); margin:18px 16px 0; padding:14px; border:none; border-radius:14px; background:linear-gradient(135deg,#e91e8c,#ff6eb4); color:#fff; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .toast { position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#2d2d2d; color:#fff; padding:10px 18px; border-radius:20px; font-size:13px; z-index:100; opacity:0; pointer-events:none; transition:opacity .25s; max-width:90%; text-align:center; }
+  .toast.show { opacity:.95; }
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+  .overlay.open { display:flex; }
+  .sheet { background:var(--card-bg); width:100%; max-width:480px; border-radius:18px 18px 0 0; padding:20px 18px 28px; }
+  .sheet h3 { font-size:17px; margin-bottom:10px; }
+  .sheet ul { list-style:none; margin:10px 0 14px; }
+  .sheet li { font-size:13px; padding:5px 0; }
+  .sheet .price { text-align:center; font-size:20px; font-weight:900; color:#e91e8c; margin:8px 0 12px; }
+  .sheet .later { display:block; width:100%; margin-top:10px; background:none; border:none; color:var(--muted); font-size:13px; cursor:pointer; font-family:inherit; }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="lessons_index.html">→</a>
+  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
+  <div class="big">N4</div>
+  <h1>الخطوة التالية بعد N5</h1>
+  <p>قواعد جديدة بنفس أسلوب التطبيق</p>
+</header>
+
+<div class="chips">
+  <div class="chip"><div class="v" id="lessonTotal">٣٣</div><div class="l">درس قواعد</div></div>
+  </div>
+
+<div class="box" id="introBox">
+  <h2>اللي هتتعلمه في N4</h2>
+  <p>من التجارب والخطط والإذن والواجب، لحد القدرة والشرط والمبني للمجهول ولغة الاحترام والتواضع، وكمان أفعال الحالة والأمر والنهي والإرادة، وفي الآخر مراجعة شاملة.</p>
+  <div class="free-note" id="freeNote"></div>
+</div>
+
+<div class="box">
+  <div class="prog-head"><strong id="progText">٠ / ٢٥ درس</strong><span id="progPct">٠٪</span></div>
+  <div class="bar"><div class="fill" id="progFill"></div></div>
+</div>
+
+<div class="sec">📚 الدروس</div>
+<div class="grid" id="grid"></div>
+
+
+<button class="cta" id="ctaBtn" onclick="openSheet()">🔓 افتح N4 كامل</button>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this) closeSheet()">
+  <div class="sheet">
+    <h3>افتح N4 كامل 🔓</h3>
+    <ul>
+      <li>✅ ٣٣ درس قواعد (الباقي بعد العينة المجانية)</li>
+      <li>✅ شراء مرة واحدة، من غير اشتراك</li>
+    </ul>
+    <div class="price" id="priceText"></div>
+    <button class="cta" style="margin:0;width:100%" onclick="startN4Purchase()">افتح N4</button>
+    <button class="later" onclick="closeSheet()">مش دلوقتي</button>
+  </div>
+</div>
+
+<script>
+const N4_LESSONS = [{"id": 26, "t": "رأيي وكلام الناس", "j": "〜と おもいます / 〜と いいました"}, {"id": 27, "t": "التجارب السابقة", "j": "〜た ことが あります"}, {"id": 28, "t": "الخطط والنوايا", "j": "〜つもりです"}, {"id": 29, "t": "الإذن والمنع", "j": "〜ても いいです / 〜ては いけません"}, {"id": 30, "t": "الواجبات واللازم", "j": "〜なければ なりません"}, {"id": 31, "t": "القدرة والإمكان", "j": "〜る ことが できます"}, {"id": 32, "t": "الأسباب والنتائج", "j": "〜から / 〜ので / 〜のに"}, {"id": 33, "t": "الشرط والتمني", "j": "〜たら / 〜ば / 〜と"}, {"id": 34, "t": "العطاء والأخذ", "j": "あげます / くれます / もらいます"}, {"id": 35, "t": "المبني للمجهول", "j": "〜られます"}, {"id": 36, "t": "جعل الغير يفعل (السببي)", "j": "〜させます"}, {"id": 37, "t": "لغة الاحترام", "j": "そんけいご"}, {"id": 38, "t": "لغة التواضع", "j": "けんじょうご"}, {"id": 39, "t": "التحضير والإنهاء", "j": "〜て おきます / 〜て しまいます"}, {"id": 40, "t": "التجربة والاتجاه", "j": "〜て みます / 〜て いきます / 〜て きます"}, {"id": 41, "t": "يبدو إن / سمعت إن", "j": "〜そうです"}, {"id": 42, "t": "على ما يبدو", "j": "〜ようです / 〜みたいです"}, {"id": 43, "t": "الزيادة والسهولة والصعوبة", "j": "〜すぎます / 〜やすい / 〜にくい"}, {"id": 44, "t": "الهدف والغرض", "j": "〜ために / 〜ように"}, {"id": 45, "t": "في نفس الوقت والتوقيت", "j": "〜ながら / 〜ところです"}, {"id": 46, "t": "الاحتمالات والتوقعات", "j": "〜はずです / 〜かも しれません"}, {"id": 47, "t": "القرارات والتغيّرات", "j": "〜ことに します / 〜ように なります"}, {"id": 48, "t": "الأسئلة غير المباشرة", "j": "〜か どうか / 〜か わかりません"}, {"id": 49, "t": "المكالمات والرسائل", "j": "でんわと メール"}, {"id": 66, "t": "んです والنصيحة", "j": "〜んです と 〜ほうが いい"}, {"id": 67, "t": "الحالة: ている و てある", "j": "〜ています と 〜てあります"}, {"id": 68, "t": "كما هو ومن غير", "j": "〜とおりに / 〜ないで"}, {"id": 69, "t": "الأمر والنهي والعلامات", "j": "めいれいけい と きんしけい"}, {"id": 70, "t": "الشرط الكامل", "j": "〜ば と 〜なら"}, {"id": 71, "t": "の كاسم والأسباب", "j": "〜の と 〜し と 〜て"}, {"id": 72, "t": "الإعطاء والأخذ المهذب", "j": "いただきます と くださいます"}, {"id": 73, "t": "الإرادة والاحترام والمصدر", "j": "〜(よ)う と 〜によると"}, {"id": 50, "t": "مراجعة شاملة N4", "j": "ふくしゅう N4"}];
+const toAr = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+let done = [];
+try { done = JSON.parse(localStorage.getItem("completedLessonsN4") || "[]"); } catch(e){}
+
+function seqOk(id){ const p = n4Prev(id); return p === null || done.includes(id) || done.includes(p); }
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+function openSheet(){ if (N4_UNLOCKED) return; document.getElementById("overlay").classList.add("open"); }
+function closeSheet(){ document.getElementById("overlay").classList.remove("open"); }
+
+// ===== نقطة ربط الدفع =====
+// لما تربط Kodular + Google Play Billing: نادي الشراء من هنا (زي ما عملت في جسر النطق).
+// وبعد ما الشراء ينجح ويتأكد، خلّي N4_UNLOCKED تبقى true (في n4-config.js تقرأها من تخزين التطبيق).
+function startN4Purchase(){
+  showToast("الدفع هيتفعّل قريباً 🔒");
+}
+
+function openLesson(id){
+  if (!n4LessonOpen(id)) { openSheet(); return; }
+  if (!seqOk(id)) { showToast("🔒 خلّص درس " + toAr(n4Index(id)) + " الأول"); return; }
+  localStorage.setItem("selectedLessonId", id);
+  window.location.href = N4_LESSON_PAGE;
+}
+
+function render(){
+  const next = N4_LESSONS.find(l => n4LessonOpen(l.id) && !done.includes(l.id) && seqOk(l.id));
+  document.getElementById("grid").innerHTML = N4_LESSONS.map((l, i) => {
+    const open = n4LessonOpen(l.id);
+    const isDone = done.includes(l.id);
+    const isCurrent = !isDone && next && next.id === l.id;
+    const locked = !open;
+    const tag = open ? (N4_UNLOCKED ? "" : '<div class="tag">مجاني</div>') : '<div class="ico">🔒</div>';
+    return `<div class="lc ${isDone ? "done" : ""} ${isCurrent ? "current" : ""} ${locked ? "locked" : ""}" onclick="openLesson(${l.id})">
+      ${tag}
+      <div class="num">درس ${i + 1}</div>
+      <span class="jp">${l.j}</span>
+      <div class="ar">${l.t}</div>
+    </div>`;
+  }).join("");
+
+  const total = N4_LESSONS.length;
+  const cnt = done.filter(id => N4_ORDER.indexOf(id) !== -1).length;
+  const pct = Math.round((cnt / total) * 100);
+  document.getElementById("progText").textContent = toAr(cnt) + " / " + toAr(total) + " درس";
+  document.getElementById("progPct").textContent = toAr(pct) + "٪";
+  document.getElementById("progFill").style.width = pct + "%";
+
+  document.getElementById("lessonTotal").textContent = toAr(total);
+  const freeBox = document.getElementById("freeNote");
+  const cta = document.getElementById("ctaBtn");
+  if (N4_UNLOCKED) {
+    freeBox.style.display = "none"; cta.style.display = "none";
+  } else {
+    freeBox.textContent = "🎁 جرّب مجاناً: أول " + toAr(N4_FREE_LESSONS) + " دروس. وبعدها تقدر تفتح الباقي.";
+  }
+  document.getElementById("priceText").textContent = N4_PRICE_TEXT;
+}
+
+// الوضع الليلي (مشترك مع باقي صفحات التطبيق)
+function loadTheme(){ return localStorage.getItem("nihongo_theme") === "dark" ? "dark" : "light"; }
+function applyTheme(){
+  const m = loadTheme();
+  document.body.classList.toggle("dark-mode", m === "dark");
+  document.getElementById("themeBtn").textContent = m === "dark" ? "☀️" : "🌙";
+}
+function toggleTheme(){ localStorage.setItem("nihongo_theme", loadTheme() === "dark" ? "light" : "dark"); applyTheme(); }
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
