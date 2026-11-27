@@ -76,7 +76,7 @@
     .lessons-lock-toast .ok-btn { border: 1px solid var(--card-border); background: transparent; color: var(--muted); }
     .lessons-lock-toast .skip-btn { border: none; background: linear-gradient(135deg, #e91e8c, #ff6eb4); color: #fff; }
     .no-results { text-align: center; padding: 30px; color: var(--muted); font-size: 15px; grid-column: 1/-1; }
-    .verbs-banner{display:flex;align-items:center;gap:12px;margin:18px 16px 12px;padding:12px 14px;background:var(--card-bg);
+    .verbs-banner{display:flex;align-items:center;gap:12px;margin:18px 16px 90px;padding:12px 14px;background:var(--card-bg);
     border:2px solid #ffb3d9;border-radius:14px;box-shadow:var(--shadow);text-decoration:none;color:var(--text-main);cursor:pointer;}
   .verbs-banner .vb-ico{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#e91e8c,#ff6eb4);color:#fff;
     display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
@@ -87,7 +87,7 @@
 </head>
 <body>
 <header>
-  <a href="index.html" style="display:inline-block;background:rgba(255,255,255,0.2);color:white;border:none;width:36px;height:36px;border-radius:50%;font-size:18px;text-decoration:none;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">→</a>
+  <a href="../index.html" style="display:inline-block;background:rgba(255,255,255,0.2);color:white;border:none;width:36px;height:36px;border-radius:50%;font-size:18px;text-decoration:none;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">→</a>
   <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
   <div class="logo">🎌</div>
   <h1>にほんご مع العربي</h1>
@@ -118,11 +118,6 @@
   <div class="vb-ico">🔑</div>
   <div><div class="vb-t">تأسيس القواعد</div><div class="vb-s">١٥ درس قصير: تصريف الأفعال، ている، الحروف، العدّادات، المقارنة، الربط، وصف الاسم، ても. ارجع لها لو في قاعدة مش واضحة</div></div>
   <div class="vb-p" id="verbsProg">٠/١٥</div>
-</a>
-<a class="verbs-banner" id="n4Banner" href="n4.html" style="margin:0 16px 90px; border-color:#9b86d9;">
-  <div class="vb-ico" style="background:linear-gradient(135deg,#4a3a6b,#7b61c9); font-size:15px; font-weight:900;">N4</div>
-  <div><div class="vb-t">المستوى التاني: N4</div><div class="vb-s">٣٣ درس قواعد. جرّب أول ٣ دروس مجاناً</div></div>
-  <div class="vb-p">←</div>
 </a>
 
 <div class="lessons-lock-toast" id="lessonsLockToast">
@@ -171,7 +166,7 @@
     const target = pendingLockedId;
     hideLessonsLockToast();
     localStorage.setItem('selectedLessonId', target);
-    window.location.href = 'lessons_lesson.html';
+    window.location.href = 'lesson.html';
   }
   function handleLessonClick(e, id) {
     if (!isLessonUnlocked(id)) {
@@ -194,7 +189,7 @@
       const isLocked = !isDone && !isCurrent;
       return `
       <a class="lesson-card ${isDone ? "completed" : ""} ${isLocked ? "locked" : ""} ${isCurrent ? "current" : ""}"
-         href="lessons_lesson.html" onclick="return handleLessonClick(event, ${l.id})">
+         href="lesson.html" onclick="return handleLessonClick(event, ${l.id})">
         ${isCurrent ? `<div class="current-flag">${completed.length === 0 ? "ابدأ هنا" : "تابع من هنا"}</div>` : ""}
         ${isLocked ? `<div class="lock-icon">🔒</div>` : `<div class="check">✓</div>`}
         <div class="num">درس ${l.id}</div>
@@ -232,7 +227,7 @@
     let target = VERBS_FIRST_ID;
     for (let i = VERBS_FIRST_ID; i <= VERBS_LAST_ID; i++) { if (!verbsDone.includes(i)) { target = i; break; } }
     localStorage.setItem('selectedLessonId', target);
-    window.location.href = 'lessons_lesson.html';
+    window.location.href = 'lesson.html';
   }
   renderVerbsBanner();
 
