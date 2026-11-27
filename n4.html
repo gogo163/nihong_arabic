@@ -31,6 +31,9 @@
   body.dark-mode .bar { background:#3a2a44; }
   .fill { background:linear-gradient(90deg,#e91e8c,#ff6eb4); height:100%; width:0; border-radius:10px; transition:width .5s ease; }
   .sec { margin:18px 16px 8px; font-size:15px; font-weight:800; }
+  .kanji-link { display:flex; align-items:center; justify-content:space-between; text-decoration:none; color:inherit; }
+  .kanji-link .big-k { font-size:30px; color:#c2185b; }
+  body.dark-mode .kanji-link .big-k { color:#ff8fc4; }
   .grid { padding:0 16px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .lc { background:var(--card-bg); border-radius:14px; padding:14px 12px; box-shadow:var(--shadow); cursor:pointer; border:2px solid transparent; position:relative; }
   .lc .num { font-size:11px; color:#e91e8c; font-weight:bold; opacity:.7; margin-bottom:4px; }
@@ -59,16 +62,17 @@
 </head>
 <body>
 <header>
-  <a class="back" href="lessons_index.html">→</a>
+  <a class="back" id="backLink" href="index.html">→</a>
   <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
   <div class="big">N4</div>
   <h1>الخطوة التالية بعد N5</h1>
-  <p>قواعد جديدة بنفس أسلوب التطبيق</p>
+  <p id="heroSub">قواعد وكانجي جديد بنفس أسلوب التطبيق</p>
 </header>
 
 <div class="chips">
   <div class="chip"><div class="v" id="lessonTotal">٣٣</div><div class="l">درس قواعد</div></div>
-  </div>
+  <div class="chip" id="kanjiChip"><div class="v" id="kanjiTotal">١٢٦</div><div class="l">كانجي جديد</div></div>
+</div>
 
 <div class="box" id="introBox">
   <h2>اللي هتتعلمه في N4</h2>
@@ -84,6 +88,13 @@
 <div class="sec">📚 الدروس</div>
 <div class="grid" id="grid"></div>
 
+<div class="sec" id="kanjiSec">漢 الكانجي</div>
+<div class="box" id="kanjiBox">
+  <a class="kanji-link" href="kanji.html#N4">
+    <div><h2>كانجي N4</h2><p id="kanjiLine"></p></div>
+    <div class="big-k">漢</div>
+  </a>
+</div>
 
 <button class="cta" id="ctaBtn" onclick="openSheet()">🔓 افتح N4 كامل</button>
 
@@ -94,6 +105,7 @@
     <h3>افتح N4 كامل 🔓</h3>
     <ul>
       <li>✅ ٣٣ درس قواعد (الباقي بعد العينة المجانية)</li>
+      <li id="kanjiBullet">✅ ١٢٦ كانجي بمعانيها وقراءاتها وأمثلتها</li>
       <li>✅ شراء مرة واحدة، من غير اشتراك</li>
     </ul>
     <div class="price" id="priceText"></div>
@@ -156,13 +168,16 @@ function render(){
   document.getElementById("progPct").textContent = toAr(pct) + "٪";
   document.getElementById("progFill").style.width = pct + "%";
 
+  if (N4_HAS_KANJI) { document.getElementById("kanjiTotal").textContent = toAr(N4_KANJI_TOTAL); }
   document.getElementById("lessonTotal").textContent = toAr(total);
   const freeBox = document.getElementById("freeNote");
   const cta = document.getElementById("ctaBtn");
   if (N4_UNLOCKED) {
     freeBox.style.display = "none"; cta.style.display = "none";
+    if (N4_HAS_KANJI) document.getElementById("kanjiLine").textContent = toAr(N4_KANJI_TOTAL) + " كانجي بمعانيها وقراءاتها";
   } else {
-    freeBox.textContent = "🎁 جرّب مجاناً: أول " + toAr(N4_FREE_LESSONS) + " دروس. وبعدها تقدر تفتح الباقي.";
+    freeBox.textContent = "🎁 جرّب مجاناً: أول " + toAr(N4_FREE_LESSONS) + " دروس" + (N4_HAS_KANJI ? " و " + toAr(N4_FREE_KANJI) + " كانجي" : "") + ". وبعدها تقدر تفتح الباقي.";
+    if (N4_HAS_KANJI) document.getElementById("kanjiLine").textContent = "أول " + toAr(N4_FREE_KANJI) + " كانجي مجاناً من أصل " + toAr(N4_KANJI_TOTAL);
   }
   document.getElementById("priceText").textContent = N4_PRICE_TEXT;
 }
@@ -176,6 +191,12 @@ function applyTheme(){
 }
 function toggleTheme(){ localStorage.setItem("nihongo_theme", loadTheme() === "dark" ? "light" : "dark"); applyTheme(); }
 
+// خصائص النسخة (من n4-config.js)
+document.getElementById("backLink").setAttribute("href", N4_HOME_PAGE);
+if (!N4_HAS_KANJI) {
+  ["kanjiChip","kanjiSec","kanjiBox","kanjiBullet"].forEach(function(id){ var e = document.getElementById(id); if (e) e.style.display = "none"; });
+  document.getElementById("heroSub").textContent = "قواعد جديدة بنفس أسلوب التطبيق";
+}
 applyTheme();
 render();
 </script>
