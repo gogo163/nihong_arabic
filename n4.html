@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>N4 - تعلم اليابانية بالعربى</title>
 <script src="n4-config.js"></script>
+<script src="n4-premium.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root { --page-bg:#fff0f5; --text-main:#2d2d2d; --card-bg:#ffffff; --card-border:#ffd6e8; --muted:#888888; --shadow:0 2px 8px rgba(233,30,140,0.08); }
@@ -111,6 +112,7 @@
     <div class="price" id="priceText"></div>
     <button class="cta" style="margin:0;width:100%" onclick="startN4Purchase()">افتح N4</button>
     <button class="later" onclick="closeSheet()">مش دلوقتي</button>
+    <button class="later" onclick="restoreN4Purchase()">اشتريت قبل كده؟ استرجع مشترياتي</button>
   </div>
 </div>
 
@@ -131,18 +133,36 @@ function showToast(msg){
 function openSheet(){ if (N4_UNLOCKED) return; document.getElementById("overlay").classList.add("open"); }
 function closeSheet(){ document.getElementById("overlay").classList.remove("open"); }
 
-// ===== نقطة ربط الدفع =====
-// لما تربط Kodular + Google Play Billing: نادي الشراء من هنا (زي ما عملت في جسر النطق).
-// وبعد ما الشراء ينجح ويتأكد، خلّي N4_UNLOCKED تبقى true (في n4-config.js تقرأها من تخزين التطبيق).
-function startN4Purchase(){
-  showToast("الدفع هيتفعّل قريباً 🔒");
+// ===== الدفع (Google Play Billing عن طريق كودلار) =====
+// الصفحة بتبعت أوامر لكودلار بنفس طريقة النطق (setWebViewString)، وكودلار بيرد بنداء الدوال تحت بـ JavaScript.
+function sendToApp(cmd) {
+  try { if (window.AppInventor && window.AppInventor.setWebViewString) { window.AppInventor.setWebViewString(cmd); return true; } } catch (e) {}
+  return false;
 }
+function startN4Purchase() {
+  if (!sendToApp("CMD:N4_BUY")) showToast("الشراء متاح من داخل التطبيق بس");
+}
+function restoreN4Purchase() {
+  if (sendToApp("CMD:N4_RESTORE")) showToast("بنراجع مشترياتك..."); else showToast("الاسترجاع متاح من داخل التطبيق بس");
+}
+// كودلار بينادي الدوال دي بعد الشراء أو الاسترجاع (أو لعرض السعر)
+window.n4SetUnlocked = function (v) { try { localStorage.setItem("n4_unlocked", v ? "1" : "0"); if (!v) N4Premium.clear(); } catch (e) {} location.reload(); };
+window.n4SetPrice = function (p) { try { localStorage.setItem("n4_price", String(p)); } catch (e) {} };
 
 function openLesson(id){
   if (!n4LessonOpen(id)) { openSheet(); return; }
   if (!seqOk(id)) { showToast("🔒 خلّص درس " + toAr(n4Index(id)) + " الأول"); return; }
-  localStorage.setItem("selectedLessonId", id);
-  window.location.href = N4_LESSON_PAGE;
+  const go = () => { localStorage.setItem("selectedLessonId", id); window.location.href = N4_LESSON_PAGE; };
+  // مفتوح بس الداتا لسه ما اتحمّلتش على الجهاز: حمّلها الأول (محتاج نت أول مرة بس)
+  if (N4_UNLOCKED && !N4Premium.hasCache()) {
+    showToast("بنحمّل دروس N4... استنى لحظة");
+    N4Premium.ensure().then(go).catch(e => {
+      showToast(e && e.code === 402 ? "الشراء مش متأكد منه. جرّب استرجاع المشتريات" : "مقدرناش نحمّل الدروس، اتأكد من النت وجرّب تاني");
+      if (e && e.code === 402) setTimeout(() => location.reload(), 1800);
+    });
+    return;
+  }
+  go();
 }
 
 function render(){
@@ -179,7 +199,7 @@ function render(){
     freeBox.textContent = "🎁 جرّب مجاناً: أول " + toAr(N4_FREE_LESSONS) + " دروس" + (N4_HAS_KANJI ? " و " + toAr(N4_FREE_KANJI) + " كانجي" : "") + ". وبعدها تقدر تفتح الباقي.";
     if (N4_HAS_KANJI) document.getElementById("kanjiLine").textContent = "أول " + toAr(N4_FREE_KANJI) + " كانجي مجاناً من أصل " + toAr(N4_KANJI_TOTAL);
   }
-  document.getElementById("priceText").textContent = N4_PRICE_TEXT;
+  document.getElementById("priceText").textContent = N4_PRICE_TEXT || "شراء مرة واحدة";
 }
 
 // الوضع الليلي (مشترك مع باقي صفحات التطبيق)
@@ -199,6 +219,7 @@ if (!N4_HAS_KANJI) {
 }
 applyTheme();
 render();
+if (N4_UNLOCKED) N4Premium.warm(7);   // نزّل الداتا في الخلفية أول ما يفتح الصفحة، وحدّثها كل أسبوع
 </script>
 </body>
 </html>

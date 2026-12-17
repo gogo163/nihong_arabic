@@ -8,6 +8,7 @@
 <script src="kanji-data.js"></script>
 <script src="kanji-data-n4.js"></script>
 <script src="n4-config.js"></script>
+<script src="n4-premium.js"></script>
 <style>
   :root{
     --washi:#F3EDE3;
@@ -166,6 +167,10 @@
 </div>
 
 <script>
+// لو ملفات N4 (الإعدادات أو الداتا) مش موجودة، كانجي N5 يفضل شغّال
+if (typeof N4_UNLOCKED === "undefined") { window.N4_UNLOCKED = false; }
+if (typeof N4_FREE_KANJI === "undefined") { window.N4_FREE_KANJI = 20; }
+if (typeof n4KanjiOpen === "undefined") { window.n4KanjiOpen = function(i){ return i < 20; }; }
 // ---- تتبّع تقدّم المستخدم (نفس نمط progress.js في باقي التطبيق) ----
 const PROGRESS_KEY = "kanji_learned";
 function getLearned(){ try{ return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || []; }catch(e){ return []; } }
@@ -201,6 +206,17 @@ function renderGrid(){
     tile.onclick = isLocked ? () => showToast("🔒 الكانجي ده في N4 الكامل") : () => openKanji(k.char);
     grid.appendChild(tile);
   });
+  // الكانجي المدفوع مش موجود في الملف العام: اعرض مربعات مقفولة للباقي عشان المستخدم يعرف إن فيه أكتر
+  if(currentLevel === "N4" && !N4_UNLOCKED){
+    const missing = Math.max(0, N4_KANJI_TOTAL - getKanjiByLevel("N4").length);
+    for(let i = 0; i < missing; i++){
+      const t = document.createElement("div");
+      t.className = "tile locked";
+      t.textContent = "🔒";
+      t.onclick = () => showToast("🔒 الكانجي ده في N4 الكامل");
+      grid.appendChild(t);
+    }
+  }
 }
 
 function openKanji(char){
@@ -276,6 +292,11 @@ document.querySelectorAll(".level-tabs button").forEach(btn=>{
 
 document.querySelectorAll(".level-tabs button").forEach(b=>b.classList.toggle("active", b.dataset.level === currentLevel));
 renderGrid();
+// N4 مفتوح: حمّل الكانجي المدفوع (لو لسه ما اتحمّلش) وأعد رسم الشبكة
+if (N4_UNLOCKED) {
+  if (N4Premium.hasCache()) { N4Premium.warm(7); }
+  else { N4Premium.ensure().then(() => { N4Premium.applyCache(); renderGrid(); }).catch(() => showToast("مقدرناش نحمّل كانجي N4، اتأكد من النت")); }
+}
 </script>
 </body>
 </html>

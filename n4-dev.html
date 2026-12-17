@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N4 – وضع المطوّر</title>
+<style>
+  body{font-family:Tajawal,Arial,sans-serif;background:#f4f1fb;margin:0;padding:20px;color:#2a2340;}
+  .box{max-width:420px;margin:0 auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(74,58,107,.15);}
+  h1{font-size:18px;margin:0 0 4px;} p{font-size:13px;color:#666;margin:6px 0 14px;}
+  input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cfc6e8;border-radius:10px;font-size:15px;direction:ltr;}
+  button,a.btn{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:bold;text-align:center;text-decoration:none;cursor:pointer;}
+  .go{background:#7b61c9;color:#fff;} .out{background:#eee;color:#444;} .open{background:#e91e8c;color:#fff;}
+  #status{margin-top:14px;font-size:13px;line-height:1.9;background:#f8f6fd;border-radius:10px;padding:10px;}
+  .ok{color:#1b8a3a;} .bad{color:#c0392b;}
+</style>
+<script src="n4-config.js"></script>
+<script src="n4-premium.js"></script>
+</head>
+<body>
+<div class="box">
+  <h1>🛠 وضع المطوّر – N4</h1>
+  <p>اكتبي الـ DEV_KEY بتاع الـ Worker. بيتخزّن على الجهاز ده بس، ومش مكتوب في الملف.</p>
+  <input id="key" type="password" placeholder="DEV_KEY" autocomplete="off">
+  <button class="go" onclick="activate()">فتح N4 وتحميل الدروس</button>
+  <button class="out" onclick="deactivate()">قفل N4 ومسح كل حاجة</button>
+  <a class="btn open" href="n4.html">الذهاب لدروس N4</a>
+  <div id="status">…</div>
+</div>
+<script>
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function activate(){
+  var k = document.getElementById("key").value.trim();
+  if (!k) { alert("اكتبي المفتاح الأول"); return; }
+  try {
+    localStorage.setItem("n4_dev_key", k);
+    localStorage.setItem("n4_unlocked", "1");
+  } catch(e) {}
+  N4Premium.clear();
+  location.reload();   // عشان n4-config يقرا الفتح الجديد
+}
+function deactivate(){
+  try {
+    ["n4_dev_key","n4_unlocked","n4_token","n4_product"].forEach(function(x){ localStorage.removeItem(x); });
+  } catch(e) {}
+  N4Premium.clear();
+  location.reload();
+}
+function show(lines){ document.getElementById("status").innerHTML = lines.join("<br>"); }
+(function init(){
+  var hasKey = !!lsGet("n4_dev_key");
+  var lines = [
+    "مفتاح المطوّر: " + (hasKey ? "<span class='ok'>محفوظ ✅</span>" : "مش محفوظ"),
+    "N4: " + (N4_UNLOCKED ? "<span class='ok'>مفتوح ✅</span>" : "مقفول 🔒")
+  ];
+  if (!N4_UNLOCKED || !hasKey) { show(lines); return; }
+  lines.push("جاري تحميل الدروس والكانجي من الـ Worker...");
+  show(lines);
+  N4Premium.ensure().then(function(){
+    lines.pop();
+    lines.push("الدروس والكانجي: <span class='ok'>اتحمّلوا وتخزّنوا على الجهاز ✅</span>");
+    show(lines);
+  }).catch(function(e){
+    lines.pop();
+    lines.push("<span class='bad'>" + (e && e.code === 402 ? "الـ Worker رفض المفتاح (402). اتأكدي من DEV_KEY." : "فشل التحميل: اتأكدي من النت ومن N4_WORKER_URL و N4_APP_KEY.") + "</span>");
+    show(lines);
+  });
+})();
+</script>
+</body>
+</html>

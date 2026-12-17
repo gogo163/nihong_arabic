@@ -92,6 +92,7 @@
 </div>
 <script src="n4-config.js"></script>
 <script src="n4-data.js"></script>
+<script src="n4-premium.js"></script>
 <script>
 const lessons = N4_LESSONS_DATA;
 
@@ -107,6 +108,8 @@ let completed = [];
 try { completed = JSON.parse(localStorage.getItem(COMPLETED_KEY) || "[]"); } catch(e){}
 
 const lesson = lessons.find(l => l.id === lessonId);
+// N4 مفتوح بس الدرس مش موجود في الداتا (الداتا المدفوعة لسه ما اتحمّلتش): رجّعه للفهرس يحمّلها
+if (!lesson && IS_N4 && N4_UNLOCKED) window.location.href = N4_HUB_PAGE;
 
 // ==================== حماية: لو الدرس ده مقفول (حد جرّب يوصله على طول) رجّعه للفهرس ====================
 (function guardLockedLesson() {
