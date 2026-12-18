@@ -56,3 +56,14 @@ window.n4SetPurchase = function (token, productId) {
 
 // لو المستخدم مفتوح عنده N4 والداتا متخزنة: حمّلها فوراً (بالتزامن) قبل ما الصفحة تقرا الداتا
 if (typeof N4_UNLOCKED !== "undefined" && N4_UNLOCKED) N4Premium.applyCache();
+
+// Kodular bridge: functions Kodular calls via JavaScript. A page (like n4.html) that defines its own copy overrides these.
+if (!window.n4SetUnlocked) window.n4SetUnlocked = function (v) { try { localStorage.setItem("n4_unlocked", v ? "1" : "0"); if (!v) N4Premium.clear(); } catch (e) {} };
+if (!window.n4SetPrice) window.n4SetPrice = function (p) { try { localStorage.setItem("n4_price", String(p)); } catch (e) {} };
+// Single call for Kodular after a purchase or restore: saves the token and unlocks N4 (reloads only if it was locked).
+window.n4Activate = function (token, productId) {
+  window.n4SetPurchase(token, productId);
+  var was = null; try { was = localStorage.getItem("n4_unlocked"); } catch (e) {}
+  if (was !== "1") window.n4SetUnlocked(true);
+};
+
