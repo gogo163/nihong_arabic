@@ -2,12 +2,14 @@
 // كل ملفات N4 في نفس الفولدر (جذر الموقع على GitHub، أو Assets في كودلار).
 
 // false = N4 مقفول ما عدا العينة المجانية. غيّرها لـ true لما تفتح N4 كامل (بعد الدفع).
-const N4_UNLOCKED = false;
+// الفتح بيتحدد من الشراء: كودلار بينادي n4SetUnlocked(true) فيتخزّن "n4_unlocked" في الصفحة.
+const N4_DEV_UNLOCK = false;   // true للتجربة بس (بتفتح N4 من غير شراء). رجّعها false قبل النشر.
+const N4_UNLOCKED = N4_DEV_UNLOCK || (function () { try { return localStorage.getItem("n4_unlocked") === "1"; } catch (e) { return false; } })();
 
 const N4_FREE_LESSONS = 3;    // عدد الدروس المجانية (أول 3 في الترتيب)
 const N4_FREE_KANJI   = 20;   // عدد الكانجي المجانية (النسخة الأونلاين بس)
 const N4_KANJI_TOTAL  = 126;  // إجمالي كانجي N4
-const N4_PRICE_TEXT   = "قريباً";
+const N4_PRICE_TEXT   = (function () { try { return localStorage.getItem("n4_price") || ""; } catch (e) { return ""; } })();  // كودلار بيبعته من Google Play
 
 // أماكن الصفحات
 const N4_HUB_PAGE    = "n4.html";
