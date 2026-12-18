@@ -1,9 +1,9 @@
 // n4-premium.js : تحميل دروس وكانجي N4 المدفوعة من الـ Worker وتخزينها على الجهاز (بتشتغل أوفلاين بعد أول تحميل)
 // حمّله بعد n4-config.js، وفي n4-lesson.html و kanji.html بعد ملفات الداتا نفسها.
-// املا القيم التلاتة اللي تحت بالقيم الحقيقية.
-const N4_WORKER_URL = "https://nihongo-gate.gsayed95.workers.dev";   // رابط الـ Worker بتاع التطبيق الياباني (من غير / في الآخر)
-const N4_APP_KEY    = "16031983";                        APP_KEY اللي في الـ Worker
-const N4_PRODUCT_ID = "full_bundlejp";                           // Product ID لمنتج N4 في Play Console
+// N4_APP_KEY must match APP_KEY in the Cloudflare Worker.
+const N4_WORKER_URL = "https://nihongo-gate.gsayed95.workers.dev";
+const N4_APP_KEY = "16031983";
+const N4_PRODUCT_ID = "full_bundlejp";
 
 const N4Premium = (function () {
   var FILES = ["n4-lessons-data.js", "n4-kanji-data.js"];
