@@ -8,67 +8,70 @@
   body{font-family:Tajawal,Arial,sans-serif;background:#f4f1fb;margin:0;padding:20px;color:#2a2340;}
   .box{max-width:420px;margin:0 auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(74,58,107,.15);}
   h1{font-size:18px;margin:0 0 4px;} p{font-size:13px;color:#666;margin:6px 0 14px;}
-  input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cfc6e8;border-radius:10px;font-size:15px;direction:ltr;}
+  input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cfc6e8;border-radius:10px;font-size:16px;direction:ltr;}
   button,a.btn{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:bold;text-align:center;text-decoration:none;cursor:pointer;}
   .go{background:#7b61c9;color:#fff;} .out{background:#eee;color:#444;} .open{background:#e91e8c;color:#fff;}
-  #status{margin-top:14px;font-size:13px;line-height:1.9;background:#f8f6fd;border-radius:10px;padding:10px;}
+  #status{margin-top:14px;font-size:13px;line-height:1.9;background:#f8f6fd;border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-word;}
   .ok{color:#1b8a3a;} .bad{color:#c0392b;}
 </style>
-<script src="n4-config.js"></script>
 <script src="n4-premium.js"></script>
 </head>
 <body>
 <div class="box">
   <h1>🛠 وضع المطوّر – N4</h1>
-  <p>اكتبي الـ DEV_KEY بتاع الـ Worker. بيتخزّن على الجهاز ده بس، ومش مكتوب في الملف.</p>
-  <input id="key" type="password" placeholder="DEV_KEY" autocomplete="off">
-  <button class="go" onclick="activate()">فتح N4 وتحميل الدروس</button>
+  <p>اكتبي الـ DEV_KEY (حروف وأرقام إنجليزي بس). بيتخزّن على الجهاز ده بس.</p>
+  <input id="key" type="password" autocomplete="off" placeholder="DEV_KEY">
+  <button class="go" id="goBtn" onclick="activate()">فتح N4 وتحميل الدروس</button>
   <button class="out" onclick="deactivate()">قفل N4 ومسح كل حاجة</button>
   <a class="btn open" href="n4.html">الذهاب لدروس N4</a>
   <div id="status">…</div>
 </div>
 <script>
-function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
-function activate(){
+var FILES = ["n4-lessons-data.js", "n4-kanji-data.js"];
+var PFX = "n4_paid_cache:";
+function g(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function s(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+function d(k){ try { localStorage.removeItem(k); } catch(e){} }
+function cached(){ return FILES.every(function(f){ return !!g(PFX+f); }); }
+function show(extra){
+  var lines = [
+    "مفتاح المطوّر: " + (g("n4_dev_key") ? "<span class='ok'>محفوظ ✅</span>" : "مش محفوظ"),
+    "N4: " + (g("n4_unlocked") === "1" ? "<span class='ok'>مفتوح ✅</span>" : "مقفول 🔒"),
+    "الدروس والكانجي على الجهاز: " + (cached() ? "<span class='ok'>موجودين ✅</span>" : "لسه")
+  ];
+  if (extra) lines.push(extra);
+  document.getElementById("status").innerHTML = lines.join("<br>");
+}
+async function activate(){
   var k = document.getElementById("key").value.trim();
-  if (!k) { alert("اكتبي المفتاح الأول"); return; }
-  if (/[^\x21-\x7E]/.test(k)) { alert("المفتاح فيه حروف عربي أو مسافات. غيّري الكيبورد لإنجليزي واكتبيه تاني (حروف وأرقام إنجليزي بس)."); return; }
+  if (!k) { show("<span class='bad'>اكتبي المفتاح الأول</span>"); return; }
+  if (/[^\x21-\x7E]/.test(k)) { show("<span class='bad'>المفتاح فيه حروف عربي أو مسافات. غيّري الكيبورد لإنجليزي.</span>"); return; }
+  if (typeof N4_WORKER_URL === "undefined") { show("<span class='bad'>n4-premium.js ما اتحملش</span>"); return; }
+  show("جاري التحميل من الـ Worker...");
+  var results = {};
   try {
-    localStorage.setItem("n4_dev_key", k);
-    localStorage.setItem("n4_unlocked", "1");
-  } catch(e) {}
-  N4Premium.clear();
-  location.reload();   // عشان n4-config يقرا الفتح الجديد
+    for (var i = 0; i < FILES.length; i++) {
+      var f = FILES[i];
+      var r = await fetch(N4_WORKER_URL + "/data/" + f, { headers: { "X-App-Key": N4_APP_KEY, "X-Dev-Key": k } });
+      if (r.status === 402) { show("<span class='bad'>الـ Worker رفض المفتاح (402). اتأكدي إن DEV_KEY في Cloudflare نفس اللي كتبتيه ونشرتي Deploy.</span>"); return; }
+      if (!r.ok) { show("<span class='bad'>رد غير متوقع من الـ Worker: " + r.status + "</span>"); return; }
+      results[f] = await r.text();
+    }
+  } catch (e) {
+    show("<span class='bad'>فشل الاتصال: " + e.name + " — " + e.message + "</span>");
+    return;
+  }
+  FILES.forEach(function(f){ s(PFX+f, JSON.stringify({ t: Date.now(), text: results[f] })); });
+  s("n4_dev_key", k);
+  s("n4_unlocked", "1");
+  show("<span class='ok'>تم ✅ — دلوقتي افتحي دروس N4</span>");
 }
 function deactivate(){
-  try {
-    ["n4_dev_key","n4_unlocked","n4_token","n4_product"].forEach(function(x){ localStorage.removeItem(x); });
-  } catch(e) {}
-  N4Premium.clear();
-  location.reload();
+  ["n4_dev_key","n4_unlocked","n4_token","n4_product"].forEach(d);
+  FILES.forEach(function(f){ d(PFX+f); });
+  show("<span class='ok'>اتقفل ومسحنا كل حاجة</span>");
 }
-function show(lines){ document.getElementById("status").innerHTML = lines.join("<br>"); }
-(function init(){
-  var hasKey = !!lsGet("n4_dev_key");
-  var lines = [
-    "مفتاح المطوّر: " + (hasKey ? "<span class='ok'>محفوظ ✅</span>" : "مش محفوظ"),
-    "N4: " + (N4_UNLOCKED ? "<span class='ok'>مفتوح ✅</span>" : "مقفول 🔒")
-  ];
-  if (!N4_UNLOCKED || !hasKey) { show(lines); return; }
-  lines.push("جاري تحميل الدروس والكانجي من الـ Worker...");
-  show(lines);
-  N4Premium.ensure().then(function(){
-    lines.pop();
-    lines.push("الدروس والكانجي: <span class='ok'>اتحمّلوا وتخزّنوا على الجهاز ✅</span>");
-    show(lines);
-  }).catch(function(e){
-    lines.pop();
-    var msg = (e && e.code === 402) ? "الـ Worker رفض المفتاح (402). اتأكدي إن DEV_KEY في Cloudflare هو نفس اللي كتبتيه بالظبط."
-      : "فشل التحميل. السبب التقني: " + (e && e.message ? e.message : e) + " — ابعتيه لي.";
-    lines.push("<span class='bad'>" + msg + "</span>");
-    show(lines);
-  });
-})();
+show();
 </script>
 </body>
 </html>
