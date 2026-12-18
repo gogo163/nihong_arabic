@@ -32,6 +32,7 @@ function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null
 function activate(){
   var k = document.getElementById("key").value.trim();
   if (!k) { alert("اكتبي المفتاح الأول"); return; }
+  if (/[^\x21-\x7E]/.test(k)) { alert("المفتاح فيه حروف عربي أو مسافات. غيّري الكيبورد لإنجليزي واكتبيه تاني (حروف وأرقام إنجليزي بس)."); return; }
   try {
     localStorage.setItem("n4_dev_key", k);
     localStorage.setItem("n4_unlocked", "1");
@@ -62,7 +63,9 @@ function show(lines){ document.getElementById("status").innerHTML = lines.join("
     show(lines);
   }).catch(function(e){
     lines.pop();
-    lines.push("<span class='bad'>" + (e && e.code === 402 ? "الـ Worker رفض المفتاح (402). اتأكدي من DEV_KEY." : "فشل التحميل: اتأكدي من النت ومن N4_WORKER_URL و N4_APP_KEY.") + "</span>");
+    var msg = (e && e.code === 402) ? "الـ Worker رفض المفتاح (402). اتأكدي إن DEV_KEY في Cloudflare هو نفس اللي كتبتيه بالظبط."
+      : "فشل التحميل. السبب التقني: " + (e && e.message ? e.message : e) + " — ابعتيه لي.";
+    lines.push("<span class='bad'>" + msg + "</span>");
     show(lines);
   });
 })();
