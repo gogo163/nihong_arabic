@@ -89,14 +89,6 @@
 <div class="sec">📚 الدروس</div>
 <div class="grid" id="grid"></div>
 
-<div class="sec">🏆 امتحان المستوى</div>
-<div class="box">
-  <a class="kanji-link" id="examLink" href="jlpt_n4.html">
-    <div><h2>امتحان N4</h2><p id="examSub">…</p></div>
-    <div class="big-k" id="examIco">🏆</div>
-  </a>
-</div>
-
 <div class="sec" id="kanjiSec">漢 الكانجي</div>
 <div class="box" id="kanjiBox">
   <a class="kanji-link" href="kanji.html#N4">
@@ -228,17 +220,6 @@ if (!N4_HAS_KANJI) {
 applyTheme();
 render();
 if (N4_UNLOCKED) N4Premium.warm(7);   // نزّل الداتا في الخلفية أول ما يفتح الصفحة، وحدّثها كل أسبوع
-</script>
-<script>
-// حالة كارت الامتحان: بيتفتح لما كل دروس N4 تخلص (الصفحة نفسها بتتأكد كمان)
-(function () {
-  var done = []; try { done = JSON.parse(localStorage.getItem("completedLessonsN4") || "[]"); } catch (e) {}
-  var n = N4_ORDER.filter(function (id) { return done.indexOf(id) > -1; }).length, total = N4_ORDER.length;
-  var ar = function (x) { return String(x).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
-  var sub = document.getElementById("examSub"), ico = document.getElementById("examIco");
-  if (n >= total) { sub.textContent = "✅ اتفتح! جرّبي الامتحان دلوقتي"; ico.textContent = "🏆"; }
-  else { sub.textContent = "🔒 خلّصي كل الدروس عشان يتفتح (" + ar(n) + " / " + ar(total) + ")"; ico.textContent = "🔒"; }
-})();
 </script>
 </body>
 </html>
